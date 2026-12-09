@@ -25,7 +25,13 @@ for(const k of ['', 'playbook', ...Object.keys(books)]){
  html=html.replace(/<script defer src="[^"]+(?:data|lessons|coverage|app|playbook-[a-f0-9]+)\.js"><\/script>/g,'');
  const title=books[k]?books[k].name+' Playbook':k==='playbook'?'All-in-one Softball Playbook':'Softball Playbooks';
  html=html.replace(/<title>[^<]*<\/title>/,'<title>'+e(title)+'</title>').replace(/<meta property="og:title" content="[^"]*">/g,'');
- html=html.replace('</head>','<meta property="og:title" content="'+e(title)+'"><script defer src="'+up+asset+'"></script></head>');
+ html=html.replace(/<meta (?:property|name)="(?:og:[^"]+|twitter:card)" content="[^"]*">/g,'').replace(/<link rel="apple-touch-icon" href="[^"]*">/g,'');
+ const publicBase='https://xjay7707.github.io/softball-playbooks/';
+ const preview=publicBase+'previews/'+(books[k]?k:'playbook')+'.jpg';
+ const description=books[k]?books[k].motto+' Drills and game reads for fastpitch players.':'Hitting, catching, infield, and outfield training guides in one place.';
+ const metadata={'og:type':'website','og:title':title,'og:description':description,'og:site_name':'Softball Playbooks','og:url':publicBase+(k?k+'/':''),'og:image':preview,'og:image:width':'1200','og:image:height':'630','og:image:alt':title+' preview with a softball and field diagram.'};
+ const tags=Object.entries(metadata).map(([n,v])=>'<meta property="'+n+'" content="'+e(v)+'">').join('')+'<meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="'+publicBase+'previews/icon.png">';
+ html=html.replace('</head>',tags+'<script defer src="'+up+asset+'"></script></head>');
  html=html.replace(/<main id="content">[\s\S]*?<\/main>/,'<main id="content">'+fallback(k,up)+'</main>');
  html=html.replace('These interactive playbooks require JavaScript.','The written guide works without JavaScript. Enable it for interactive tabs, quizzes, and progress.');
  write(path,html);
