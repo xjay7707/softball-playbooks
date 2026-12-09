@@ -53,3 +53,4 @@ body:has(.playbook) .nav a[aria-current]{color:#76e6cc}
 
 .defense-back{background:#121826;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;padding:12px 16px}.defense-back a{color:#f0fae9;font-weight:700}
 
+.guide-share{max-width:960px;margin:auto;padding:10px clamp(14px,4vw,32px)}.share-tools .row{gap:10px}.share-tools button{font-weight:750}.share-feedback{margin-top:7px}.share-copy[hidden],.share-feedback[hidden]{display:none}

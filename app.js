@@ -6,7 +6,9 @@ const defenseKeys=keys.filter(k=>k!=='hitting');
 const requested=new URLSearchParams(location.search).get('position');
 const combined=page==='playbook';
 const key=combined?(keys.includes(requested)?requested:''):page;
-const href=k=>new URL(k?k+'/':'./',document.currentScript?.src||new URL(page?'../app.js':'app.js',location.href)).pathname;
+const here=new URL(document.currentScript?.src||new URL(page?'../app.js':'app.js',location.href));
+const webRoot=new URL(/\/assets\/playbook-[a-f0-9]+\.js$/.test(here.pathname)?'../':'./',here);
+const href=k=>new URL(k?k+'/':'./',webRoot).pathname;
 const insidePlaybook=k=>href('playbook')+'?position='+encodeURIComponent(k);
 const book=books[key];
 const lesson=window.LESSONS[key];
@@ -18,12 +20,23 @@ const navLinks=standalone?[]:combined?keys.map(k=>[books[k].name,insidePlaybook(
 const mainNav=document.querySelector('nav');
 if(mainNav)mainNav.hidden=!combined;
 if(mainNav)mainNav.innerHTML=navLinks.map(([label,url])=>'<a href="'+url+'" '+(label===books[key]?.name?'aria-current="page"':'')+'>'+label+'</a>').join('');
+const shareControl=(label,k,title)=>'<button type="button" data-share-url="'+new URL(href(k),location.origin).href+'" data-share-title="'+esc(title)+'">'+esc(label)+'</button>';
+const shareBar=html=>'<div class="share-tools"><div class="row">'+html+'</div><p class="share-feedback" role="status" hidden></p><input class="share-copy" aria-label="Link to share" type="url" readonly hidden></div>';
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-share-url]');if(!button)return;
+ const {shareUrl:url,shareTitle:title}=button.dataset;
+ const area=button.closest('.share-tools'), feedback=area.querySelector('.share-feedback'), box=area.querySelector('.share-copy');
+ const tell=t=>{feedback.hidden=false;feedback.textContent=t;};
+ if(navigator.share){try{await navigator.share({title,url});return;}catch(err){if(err?.name==='AbortError')return;}}
+ if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(url);tell('Link copied.');return;}catch{}}
+ box.value=url;box.hidden=false;box.focus();box.select();tell('Copy this link to share it.');
+});
 const rule='<p><strong>Ball:</strong> If it’s yours, get it and make the play to the right base or cutoff. After your throw, move into the next coverage or backup if the play is still live.</p><p><strong>Base:</strong> If the ball isn’t yours, cover your assigned base if you have one.</p><p><strong>Backup:</strong> If you don’t have the ball or a base, back up the play. Move early and get beyond the receiving player, in line with the throw and safely clear of runners.</p>';
 const quickList=()=>'<div class="grid">'+defenseKeys.map(k=>'<a class="tile" style="--accent:'+books[k].color+'" href="'+href(k)+'"><span class="pill">POSITION '+books[k].num+'</span><strong>'+books[k].name+'</strong><span>'+books[k].motto+'</span></a>').join('')+'</div>';
 if (!book) {
  if(combined){
   document.title='All-in-one Softball Playbook';
-  root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · hitting and defense</p><h1>Softball Playbook</h1><p class="lead">Switch between Hitting and all six defensive guides without leaving the playbook.</p></div><section class="band"><h2>Ball, Base, Backup</h2>'+rule+'</section><section aria-labelledby="all-pos"><h2 id="all-pos">Hitting and defensive positions</h2><div class="grid">'+keys.map(k=>'<article class="panel" style="--accent:'+books[k].color+'"><p class="pill">POSITION '+books[k].num+'</p><h3>'+books[k].name+'</h3><p>'+books[k].intro+'</p><ul>'+window.LESSONS[k].rules.map(x=>'<li>'+x+'</li>').join('')+'</ul><p><a href="'+insidePlaybook(k)+'">Read '+books[k].name+' in this playbook</a></p><a href="'+href(k)+'">Open separate '+books[k].name+' link</a></article>').join('')+'</div></section>';
+  root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · hitting and defense</p><h1>Softball Playbook</h1><p class="lead">Switch between Hitting and all six defensive guides without leaving the playbook.</p></div><section class="band"><h2>Ball, Base, Backup</h2>'+rule+'</section><section aria-labelledby="all-pos"><h2 id="all-pos">Hitting and defensive positions</h2>'+shareBar(shareControl('Share whole playbook','playbook','All-in-one Softball Playbook'))+'<div class="grid">'+keys.map(k=>'<article class="panel" style="--accent:'+books[k].color+'"><p class="pill">POSITION '+books[k].num+'</p><h3>'+books[k].name+'</h3><p>'+books[k].intro+'</p><ul>'+window.LESSONS[k].rules.map(x=>'<li>'+x+'</li>').join('')+'</ul><p><a href="'+insidePlaybook(k)+'">Read '+books[k].name+' in this playbook</a></p><a href="'+href(k)+'">Open separate '+books[k].name+' link</a></article>').join('')+'</div></section>';
  }else{
   root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · skills series</p><h1>Softball Playbooks</h1><p class="lead">Open the all-in-one guide, or send a player a link just for their skill or position.</p></div><section aria-labelledby="main-guides"><h2 id="main-guides">Main playbooks</h2><div class="grid"><a class="tile" style="--accent:#ffc976" href="'+href('hitting')+'"><span class="pill">OFFENSE</span><strong>Hitting</strong><span>Swing mechanics, contact, bunting, and game decisions.</span></a><a class="tile" href="'+href('playbook')+'"><span class="pill">ALL SEVEN GUIDES</span><strong>All-in-one Softball Playbook</strong><span>Hitting, catching, the infield, and all three outfield spots.</span></a></div></section><section aria-labelledby="pick"><h2 id="pick">Individual defensive positions</h2>'+quickList()+'</section>';
  }
@@ -100,6 +113,7 @@ function diagram(i){
  for(const el of q('#diagram-options').children)el.setAttribute('aria-pressed',String(+el.dataset.scene===i));
 }
 q('#diagram-options').addEventListener('click',e=>{const t=e.target.closest('[data-scene]');if(t)diagram(+t.dataset.scene);});
+const sharePanel=document.createElement('div');sharePanel.className='guide-share';sharePanel.innerHTML=shareBar(shareControl('Share just '+book.name,key,book.name+' Playbook')+(combined?shareControl('Share whole playbook','playbook','All-in-one Softball Playbook'):''));root.querySelector('.play-hero').after(sharePanel);
 if(combined&&book){const bar=document.createElement('div');bar.className='defense-back';bar.innerHTML='<a href="'+href('playbook')+'">All playbook sections</a><a href="'+href(key)+'">Open separate '+book.name+' link</a>';root.prepend(bar);}
 if(!batting)CoverageGuide.mount(key);q('[data-go-advanced]')?.addEventListener('click',()=>{pickLesson('advanced');document.getElementById('t-advanced').focus({preventScroll:true});});
 diagram(0);checklist();openLesson(location.hash.slice(1));

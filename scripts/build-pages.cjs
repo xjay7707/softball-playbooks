@@ -23,7 +23,9 @@ for(const k of ['', 'playbook', ...Object.keys(books)]){
  const path=(k?k+'/':'')+'index.html',up=k?'../':'./';
  let html=read(path,'utf8');
  html=html.replace(/<script defer src="[^"]+(?:data|lessons|coverage|app|playbook-[a-f0-9]+)\.js"><\/script>/g,'');
- html=html.replace('</head>','<script defer src="'+up+asset+'"></script></head>');
+ const title=books[k]?books[k].name+' Playbook':k==='playbook'?'All-in-one Softball Playbook':'Softball Playbooks';
+ html=html.replace(/<title>[^<]*<\/title>/,'<title>'+e(title)+'</title>').replace(/<meta property="og:title" content="[^"]*">/g,'');
+ html=html.replace('</head>','<meta property="og:title" content="'+e(title)+'"><script defer src="'+up+asset+'"></script></head>');
  html=html.replace(/<main id="content">[\s\S]*?<\/main>/,'<main id="content">'+fallback(k,up)+'</main>');
  html=html.replace('These interactive playbooks require JavaScript.','The written guide works without JavaScript. Enable it for interactive tabs, quizzes, and progress.');
  write(path,html);
