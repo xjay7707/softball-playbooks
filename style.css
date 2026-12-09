@@ -50,3 +50,6 @@ body:has(.playbook) .nav a[aria-current]{color:#76e6cc}
 @media(max-width:560px){.diagram-layout{grid-template-columns:1fr}.play-hero h1{max-width:14ch}.playbook .panel,.playbook details{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .coverage-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin:16px 0}.coverage-layout svg{width:100%;height:auto;display:block}.coverage-key{font-size:.9rem;color:#435369;margin-top:6px}.coverage-roles{margin-block:12px}.playbook select{width:100%;color:#142032;background:#fff;border:1px solid #abb8c8}.playbook .muted a{color:#195640}.coverage-layout + details{margin-bottom:0}#all-cover dd{margin:0 0 10px}#all-cover dt{margin-top:10px}@media(max-width:560px){.coverage-layout{grid-template-columns:1fr;gap:8px}}
+
+.defense-back{background:#121826;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;padding:12px 16px}.defense-back a{color:#f0fae9;font-weight:700}
+
