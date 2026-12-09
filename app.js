@@ -4,23 +4,28 @@ const keys=Object.keys(books);
 const page=document.body.dataset.page||'';
 const defenseKeys=keys.filter(k=>k!=='hitting');
 const requested=new URLSearchParams(location.search).get('position');
-const key=page==='defense'?(defenseKeys.includes(requested)?requested:''):page;
+const combined=page==='playbook';
+const key=combined?(keys.includes(requested)?requested:''):page;
 const href=k=>new URL(k?k+'/':'./',document.currentScript?.src||new URL(page?'../app.js':'app.js',location.href)).pathname;
-const insideDefense=k=>href('defense')+'?position='+encodeURIComponent(k);
+const insidePlaybook=k=>href('playbook')+'?position='+encodeURIComponent(k);
 const book=books[key];
 const lesson=window.LESSONS[key];
 const root=document.querySelector('main');
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-const navLinks=(page&&page!=='hitting')?[['Defense',href('defense')],...defenseKeys.map(k=>[books[k].name,page==='defense'?insideDefense(k):href(k)])]:[['Hitting',href('hitting')],['Defense',href('defense')]];
-document.querySelector('nav').innerHTML=navLinks.map(([label,url])=>'<a href="'+url+'" '+((label===books[key]?.name||(label==='Defense'&&page==='defense'&&!key))?'aria-current="page"':'')+'>'+label+'</a>').join('');
+const standalone=Boolean(page&&!combined);
+if(standalone) document.querySelector('body > header')?.remove();
+const navLinks=standalone?[]:combined?keys.map(k=>[books[k].name,insidePlaybook(k)]):[];
+const mainNav=document.querySelector('nav');
+if(mainNav)mainNav.hidden=!combined;
+if(mainNav)mainNav.innerHTML=navLinks.map(([label,url])=>'<a href="'+url+'" '+(label===books[key]?.name?'aria-current="page"':'')+'>'+label+'</a>').join('');
 const rule='<p><strong>Ball:</strong> If it’s yours, get it and make the play to the right base or cutoff. After your throw, move into the next coverage or backup if the play is still live.</p><p><strong>Base:</strong> If the ball isn’t yours, cover your assigned base if you have one.</p><p><strong>Backup:</strong> If you don’t have the ball or a base, back up the play. Move early and get beyond the receiving player, in line with the throw and safely clear of runners.</p>';
 const quickList=()=>'<div class="grid">'+defenseKeys.map(k=>'<a class="tile" style="--accent:'+books[k].color+'" href="'+href(k)+'"><span class="pill">POSITION '+books[k].num+'</span><strong>'+books[k].name+'</strong><span>'+books[k].motto+'</span></a>').join('')+'</div>';
 if (!book) {
- if(page==='defense'){
-  document.title='Defensive Playbook | Softball Playbooks';
-  root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · all defensive positions</p><h1>Defensive Playbook</h1><p class="lead">Learn the whole defense in one place, from behind the plate to all three outfield spots.</p></div><section class="band"><h2>Ball, Base, Backup</h2>'+rule+'</section><section aria-labelledby="all-pos"><h2 id="all-pos">All defensive positions</h2><div class="grid">'+defenseKeys.map(k=>'<article class="panel" style="--accent:'+books[k].color+'"><p class="pill">POSITION '+books[k].num+'</p><h3>'+books[k].name+'</h3><p>'+books[k].intro+'</p><ul>'+window.LESSONS[k].rules.map(x=>'<li>'+x+'</li>').join('')+'</ul><p><a href="'+insideDefense(k)+'">Read '+books[k].name+' in this playbook</a></p><a href="'+href(k)+'">Open separate '+books[k].name+' link</a></article>').join('')+'</div></section>';
+ if(combined){
+  document.title='All-in-one Softball Playbook';
+  root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · hitting and defense</p><h1>Softball Playbook</h1><p class="lead">Switch between Hitting and all six defensive guides without leaving the playbook.</p></div><section class="band"><h2>Ball, Base, Backup</h2>'+rule+'</section><section aria-labelledby="all-pos"><h2 id="all-pos">Hitting and defensive positions</h2><div class="grid">'+keys.map(k=>'<article class="panel" style="--accent:'+books[k].color+'"><p class="pill">POSITION '+books[k].num+'</p><h3>'+books[k].name+'</h3><p>'+books[k].intro+'</p><ul>'+window.LESSONS[k].rules.map(x=>'<li>'+x+'</li>').join('')+'</ul><p><a href="'+insidePlaybook(k)+'">Read '+books[k].name+' in this playbook</a></p><a href="'+href(k)+'">Open separate '+books[k].name+' link</a></article>').join('')+'</div></section>';
  }else{
-  root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · skills series</p><h1>Softball Playbooks</h1><p class="lead">Start with hitting or open the complete defensive playbook. Pick an individual position below when you want a link just for that player.</p></div><section aria-labelledby="main-guides"><h2 id="main-guides">Main playbooks</h2><div class="grid"><a class="tile" style="--accent:#ffc976" href="'+href('hitting')+'"><span class="pill">OFFENSE</span><strong>Hitting</strong><span>Swing mechanics, contact, bunting, and game decisions.</span></a><a class="tile" href="'+href('defense')+'"><span class="pill">ALL DEFENSIVE POSITIONS</span><strong>Defensive Playbook</strong><span>One guide for catching, infield, and left, center, and right field.</span></a></div></section><section aria-labelledby="pick"><h2 id="pick">Individual defensive positions</h2>'+quickList()+'</section>';
+  root.innerHTML='<div class="hero"><span class="hero-art" aria-hidden="true"></span><p class="eyebrow">Fastpitch · skills series</p><h1>Softball Playbooks</h1><p class="lead">Open the all-in-one guide, or send a player a link just for their skill or position.</p></div><section aria-labelledby="main-guides"><h2 id="main-guides">Main playbooks</h2><div class="grid"><a class="tile" style="--accent:#ffc976" href="'+href('hitting')+'"><span class="pill">OFFENSE</span><strong>Hitting</strong><span>Swing mechanics, contact, bunting, and game decisions.</span></a><a class="tile" href="'+href('playbook')+'"><span class="pill">ALL SEVEN GUIDES</span><strong>All-in-one Softball Playbook</strong><span>Hitting, catching, the infield, and all three outfield spots.</span></a></div></section><section aria-labelledby="pick"><h2 id="pick">Individual defensive positions</h2>'+quickList()+'</section>';
  }
 } else {
 document.documentElement.style.setProperty('--accent',book.color);
@@ -95,7 +100,7 @@ function diagram(i){
  for(const el of q('#diagram-options').children)el.setAttribute('aria-pressed',String(+el.dataset.scene===i));
 }
 q('#diagram-options').addEventListener('click',e=>{const t=e.target.closest('[data-scene]');if(t)diagram(+t.dataset.scene);});
-if(page==='defense'&&book){const bar=document.createElement('div');bar.className='defense-back';bar.innerHTML='<a href="'+href('defense')+'">All defensive positions</a><a href="'+href(key)+'">Open separate '+book.name+' link</a>';root.prepend(bar);}
+if(combined&&book){const bar=document.createElement('div');bar.className='defense-back';bar.innerHTML='<a href="'+href('playbook')+'">All playbook sections</a><a href="'+href(key)+'">Open separate '+book.name+' link</a>';root.prepend(bar);}
 if(!batting)CoverageGuide.mount(key);q('[data-go-advanced]')?.addEventListener('click',()=>{pickLesson('advanced');document.getElementById('t-advanced').focus({preventScroll:true});});
 diagram(0);checklist();openLesson(location.hash.slice(1));
 drills();stats();if(blocked)tell('Browser storage may be unavailable. Progress may not survive a reload.');
